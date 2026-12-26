@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خمن منو؟</title>
+<style>
+body{margin:0;background:#10182d;color:white;font-family:Arial;text-align:center;padding:15px}
+h1{color:#ffd166;font-size:36px}
+.box{background:#202c48;border-radius:20px;padding:15px;max-width:900px;margin:auto}
+button{border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:bold;cursor:pointer;background:#ffd166;color:#10182d;width:100%;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.person{background:#2e3a63;min-height:110px;border-radius:15px;padding:10px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:22px}
+.person span{font-size:14px;color:#ffd166;margin-top:5px}
+.person.off{opacity:0.2;filter:grayscale(1)}
+input{padding:13px;border-radius:10px;width:96%;border:0;font-size:16px;text-align:center}
+#question{background:#ffd166;color:#10182d;padding:12px;border-radius:12px;font-weight:bold;margin-top:15px;font-size:18px}
+</style>
+</head>
+<body>
+<h1>🎭 خمن منو؟</h1>
+<p>اختر شخصية بالسر، وخلي صديقك يسألك</p>
+<div class="box">
+<input id="myChar" placeholder="اكتب شخصيتك السرية هنا...">
+<button onclick="startGame()">ابدأ اللعبة ✅</button>
+<div id="question">اضغط على أي كارت لتشطب الشخصيات ❌</div>
+<div class="cards" id="cards"></div>
+<button onclick="resetGame()" style="background:#ff5d5d;color:white">إعادة 🔄</button>
+<p id="count"></p>
+</div>
+<script>
+const names=[["👦","علي"],["👧","زهراء"],["🧔","حسين"],["👩","مريم"],["👨","عمر"],["👩‍🦰","نور"],["🧑","يوسف"],["👱‍♀️","فاطمة"],["👴","ابو احمد"],["👵","ام حسين"],["🧑‍🦱","كرار"],["👩‍🦳","سجى"],["🧔‍♂️","مصطفى"],["👧‍♀️","رقية"],["👦‍🦱","عباس"],["👩‍🦱","زينب"]];
+const cardsDiv=document.getElementById('cards');
+const countEl=document.getElementById('count');
+function render(){cardsDiv.innerHTML="";names.forEach(n=>{const d=document.createElement('div');d.className='person';d.innerHTML=n[0]+"<span>"+n[1]+"</span>";d.onclick=()=>{d.classList.toggle('off');updateCount()};cardsDiv.appendChild(d)});updateCount()}
+function updateCount(){let left=document.querySelectorAll('.person:not(.off)').length;countEl.innerText="بقى عندك "+left+" شخصية"}
+function startGame(){let c=document.getElementById('myChar').value;if(!c){alert("اكتب شخصيتك أولاً!");return}document.getElementById('question').innerText="شخصيتك السرية: "+c+" 🤫";alert("تم! شخصيتك: "+c)}
+function resetGame(){document.getElementById('myChar').value="";document.getElementById('question').innerText="اضغط على أي كارت لتشطب الشخصيات ❌";render()}
+render();
+</script>
+</body>
+</html>
