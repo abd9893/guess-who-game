@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منو اني؟ - 200 لاعب</title>
+<style>
+body{background:#0f0f0f;color:#fff;font-family:Arial;text-align:center;padding:15px}
+.card{background:#1e1e1e;border-radius:20px;padding:18px;max-width:520px;margin:auto}
+.qbtn{background:#2a2a2a;color:#fff;border:none;padding:10px 12px;margin:5px;border-radius:20px;font-size:14px;cursor:pointer}
+input{width:90%;padding:14px;border-radius:12px;border:none;font-size:16px;text-align:center;margin:10px 0}
+.main{background:#00c853;color:#000;padding:14px;border:none;border-radius:12px;width:100%;font-size:18px;font-weight:bold;margin:5px 0}
+.voice{background:#ff9800;color:#000;padding:14px;border:none;border-radius:12px;width:100%;font-size:18px;font-weight:bold}
+.chat{background:#111;padding:12px;border-radius:12px;text-align:right;min-height:120px;margin:12px 0;font-size:15px;line-height:1.8}
+.score{color:#00e676;font-size:18px}
+</style>
+</head>
+<body>
+<h1>⚽ منو اني؟</h1>
+<p class="score">النقاط: <span id="score">0</span> | اللاعب: <span id="count">1</span>/200</p>
+<div class="card">
+<div class="chat" id="chat">أنا اخترت لاعب سري من 200 لاعب...<br>اسألني، أو خمّن منو هو؟ 👇</div>
+<b>أسئلة مقترحة:</b><br>
+<button class="qbtn" onclick="askQ('يلعب في ريال مدريد؟')">يلعب في ريال مدريد؟</button>
+<button class="qbtn" onclick="askQ('يلعب في برشلونة؟')">يلعب في برشلونة؟</button>
+<button class="qbtn" onclick="askQ('يلعب في الدوري الإنجليزي؟')">يلعب في الدوري الإنجليزي؟</button>
+<button class="qbtn" onclick="askQ('مهاجم؟')">مهاجم؟</button>
+<button class="qbtn" onclick="askQ('وسط؟')">وسط؟</button>
+<button class="qbtn" onclick="askQ('مدافع؟')">مدافع؟</button>
+<button class="qbtn" onclick="askQ('حارس؟')">حارس؟</button>
+<button class="qbtn" onclick="askQ('أوروبي؟')">أوروبي؟</button>
+<button class="qbtn" onclick="askQ('عربي؟')">عربي؟</button>
+<button class="qbtn" onclick="askQ('يلعب في السعودية؟')">يلعب في السعودية؟</button>
+<input id="input" placeholder="اكتب سؤالك أو اسم اللاعب هنا...">
+<button class="main" onclick="sendText()">إرسال ✉️</button>
+<button class="voice" onclick="voice()">🎤 اسأل بصوتك</button>
+<button class="main" onclick="newGame()" style="background:#333;color:#fff">لاعب جديد 🔄</button>
+</div>
+<script>
+const players=[
+{name:"كيليان مبابي",club:"ريال مدريد",country:"فرنسا",position:"مهاجم"},
+{name:"فينيسيوس جونيور",club:"ريال مدريد",country:"البرازيل",position:"جناح"},
+{name:"جود بيلينغهام",club:"ريال مدريد",country:"إنجلترا",position:"وسط هجومي"},
+{name:"إيرلينغ هالاند",club:"مانشستر سيتي",country:"النرويج",position:"مهاجم"},
+{name:"محمد صلاح",club:"ليفربول",country:"مصر",position:"جناح"},
+{name:"لامين يامال",club:"برشلونة",country:"إسبانيا",position:"جناح"},
+{name:"بيدري",club:"برشلونة",country:"إسبانيا",position:"وسط"},
+{name:"روبرت ليفاندوفسكي",club:"برشلونة",country:"بولندا",position:"مهاجم"},
+{name:"رافينيا",club:"برشلونة",country:"البرازيل",position:"جناح"},
+{name:"عثمان ديمبلي",club:"باريس سان جيرمان",country:"فرنسا",position:"جناح"},
+{name:"أشرف حكيمي",club:"باريس سان جيرمان",country:"المغرب",position:"ظهير أيمن"},
+{name:"جيانلويجي دوناروما",club:"مانشستر سيتي",country:"إيطاليا",position:"حارس"},
+{name:"هاري كين",club:"بايرن ميونخ",country:"إنجلترا",position:"مهاجم"},
+{name:"جمال موسيالا",club:"بايرن ميونخ",country:"ألمانيا",position:"وسط هجومي"},
+{name:"مايكل أوليسي",club:"بايرن ميونخ",country:"فرنسا",position:"جناح"},
+{name:"بوكايو ساكا",club:"أرسنال",country:"إنجلترا",position:"جناح"},
+{name:"ديكلان رايس",club:"أرسنال",country:"إنجلترا",position:"وسط"},
+{name:"فيكتور غيوكيريس",club:"أرسنال",country:"السويد",position:"مهاجم"},
+{name:"كول بالمر",club:"تشيلسي",country:"إنجلترا",position:"وسط هجومي"},
+{name:"كيفين دي بروين",club:"نابولي",country:"بلجيكا",position:"وسط"},
+{name:"رودري",club:"مانشستر سيتي",country:"إسبانيا",position:"وسط"},
+{name:"فيل فودين",club:"مانشستر سيتي",country:"إنجلترا",position:"وسط هجومي"},
+{name:"برناردو سيلفا",club:"مانشستر سيتي",country:"البرتغال",position:"وسط"},
+{name:"روبن دياز",club:"مانشستر سيتي",country:"البرتغال",position:"مدافع"},
+{name:"جوسكو غفارديول",club:"مانشستر سيتي",country:"كرواتيا",position:"مدافع"},
+{name:"عمر مرموش",club:"مانشستر سيتي",country:"مصر",position:"مهاجم"},
+{name:"رايان شرقي",club:"مانشستر سيتي",country:"فرنسا",position:"وسط هجومي"},
+{name:"تيجاني رايندرز",club:"مانشستر سيتي",country:"هولندا",position:"وسط"},
+{name:"فيرجيل فان دايك",club:"ليفربول",country:"هولندا",position:"مدافع"},
+{name:"أليسون بيكر",club:"ليفربول",country:"البرازيل",position:"حارس"},
+{name:"فلوريان فيرتز",club:"ليفربول",country:"ألمانيا",position:"وسط هجومي"},
+{name:"ألكسندر إيزاك",club:"ليفربول",country:"السويد",position:"مهاجم"},
+{name:"هوغو إيكيتيكي",club:"ليفربول",country:"فرنسا",position:"مهاجم"},
+{name:"دومينيك سوبوسلاي",club:"ليفربول",country:"المجر",position:"وسط"},
+{name:"ريان غرافينبيرش",club:"ليفربول",country:"هولندا",position:"وسط"},
+{name:"فيديريكو كييزا",club:"ليفربول",country:"إيطاليا",position:"جناح"},
+{name:"مارتن أوديغارد",club:"أرسنال",country:"النرويج",position:"وسط"},
+{name:"ويليام ساليبا",club:"أرسنال",country:"فرنسا",position:"مدافع"},
+{name:"غابرييل ماغالهايس",club:"أرسنال",country:"البرازيل",position:"مدافع"},
+{name:"ديفيد رايا",club:"أرسنال",country:"إسبانيا",position:"حارس"},
+{name:"إيبيريشي إيزي",club:"أرسنال",country:"إنجلترا",position:"وسط هجومي"},
+{name:"مارتن زوبيميندي",club:"أرسنال",country:"إسبانيا",position:"وسط"},
+{name:"يوريان تيمبر",club:"أرسنال",country:"هولندا",position:"مدافع"},
+{name:"ريكاردو كالافيوري",club:"أرسنال",country:"إيطاليا",position:"مدافع"},
+{name:"إنزو فرنانديز",club:"تشيلسي",country:"الأرجنتين",position:"وسط"},
+{name:"مويسيس كايسيدو",club:"تشيلسي",country:"الإكوادور",position:"وسط"},
+{name:"إستيفاو",club:"تشيلسي",country:"البرازيل",position:"جناح"},
+{name:"جواو بيدرو",club:"تشيلسي",country:"البرازيل",position:"مهاجم"},
+{name:"ريس جيمس",club:"تشيلسي",country:"إنجلترا",position:"ظهير أيمن"},
+{name:"ليفي كولويل",club:"تشيلسي",country:"إنجلترا",position:"مدافع"},
+{name:"برونو فيرنانديز",club:"مانشستر يونايتد",country:"البرتغال",position:"وسط هجومي"},
+{name:"ماتيوس كونيا",club:"مانشستر يونايتد",country:"البرازيل",position:"مهاجم"},
+{name:"بريان مبيومو",club:"مانشستر يونايتد",country:"الكاميرون",position:"جناح"},
+{name:"بنجامين سيسكو",club:"مانشستر يونايتد",country:"سلوفينيا",position:"مهاجم"},
+{name:"أماد ديالو",club:"مانشستر يونايتد",country:"ساحل العاج",position:"جناح"},
+{name:"كوبي ماينو",club:"مانشستر يونايتد",country:"إنجلترا",position:"وسط"},
+{name:"سون هيونغ مين",club:"لوس أنجلوس",country:"كوريا الجنوبية",position:"جناح"},
+{name:"محمد قدوس",club:"توتنهام",country:"غانا",position:"وسط"},
+{name:"جيمس ماديسون",club:"توتنهام",country:"إنجلترا",position:"وسط"},
+{name:"كريستيان روميرو",club:"توتنهام",country:"الأرجنتين",position:"مدافع"},
+{name:"دومينيك سولانكي",club:"توتنهام",country:"إنجلترا",position:"مهاجم"},
+{name:"راندال كولو مواني",club:"توتنهام",country:"فرنسا",position:"مهاجم"},
+{name:"تشافي سيمونز",club:"توتنهام",country:"هولندا",position:"وسط هجومي"},
+{name:"أنطوان سيمينيو",club:"بورنموث",country:"غانا",position:"جناح"},
+{name:"نيك وولتيماد",club:"نيوكاسل",country:"ألمانيا",position:"مهاجم"},
+{name:"أنتوني غوردون",club:"نيوكاسل",country:"إنجلترا",position:"جناح"},
+{name:"ساندرو تونالي",club:"نيوكاسل",country:"إيطاليا",position:"وسط"},
+{name:"برونو غيماريش",club:"نيوكاسل",country:"البرازيل",position:"وسط"},
+{name:"دانيال مونيوز",club:"كريستال بالاس",country:"كولومبيا",position:"ظهير أيمن"},
+{name:"آدم وارتون",club:"كريستال بالاس",country:"إنجلترا",position:"وسط"},
+{name:"جان فيليب ماتيتا",club:"كريستال بالاس",country:"فرنسا",position:"مهاجم"},
+{name:"جارود بوين",club:"وست هام",country:"إنجلترا",position:"جناح"},
+{name:"لوكاس باكيتا",club:"وست هام",country:"البرازيل",position:"وسط"},
+{name:"إيليمان ندياي",club:"إيفرتون",country:"السنغال",position:"جناح"},
+{name:"جاك غريليش",club:"إيفرتون",country:"إنجلترا",position:"جناح"},
+{name:"مورغان غيبس وايت",club:"نوتنغهام فورست",country:"إنجلترا",position:"وسط"},
+{name:"إليوت أندرسون",club:"نوتنغهام فورست",country:"إنجلترا",position:"وسط"},
+{name:"إيمليانو مارتينيز",club:"أستون فيلا",country:"الأرجنتين",position:"حارس"},
+{name:"أولي واتكينز",club:"أستون فيلا",country:"إنجلترا",position:"مهاجم"},
+{name:"مورغان روجرز",club:"أستون فيلا",country:"إنجلترا",position:"وسط هجومي"},
+{name:"جون ماكغين",club:"أستون فيلا",country:"اسكتلندا",position:"وسط"},
+{name:"تيبو كورتوا",club:"ريال مدريد",country:"بلجيكا",position:"حارس"},
+{name:"إيدير ميليتاو",club:"ريال مدريد",country:"البرازيل",position:"مدافع"},
+{name:"دين هويسن",club:"ريال مدريد",country:"إسبانيا",position:"مدافع"},
+{name:"ألفارو كاريراس",club:"ريال مدريد",country:"إسبانيا",position:"ظهير أيسر"},
+{name:"فيدي فالفيردي",club:"ريال مدريد",country:"الأوروغواي",position:"وسط"},
+{name:"أوريلين تشواميني",club:"ريال مدريد",country:"فرنسا",position:"وسط"},
+{name:"إدواردو كامافينغا",club:"ريال مدريد",country:"فرنسا",position:"وسط"},
+{name:"أردا غولر",club:"ريال مدريد",country:"تركيا",position:"وسط هجومي"},
+{name:"رودريغو",club:"ريال مدريد",country:"البرازيل",position:"جناح"},
+{name:"فرانكو ماستانتونو",club:"ريال مدريد",country:"الأرجنتين",position:"وسط هجومي"},
+{name:"فران غارسيا",club:"ريال مدريد",country:"إسبانيا",position:"ظهير أيسر"},
+{name:"داني كارفاخال",club:"ريال مدريد",country:"إسبانيا",position:"ظهير أيمن"},
+{name:"ترينت ألكسندر أرنولد",club:"ريال مدريد",country:"إنجلترا",position:"ظهير أيمن"},
+{name:"لويز دياز",club:"بايرن ميونخ",country:"كولومبيا",position:"جناح"},
+{name:"مانويل نوير",club:"بايرن ميونخ",country:"ألمانيا",position:"حارس"},
+{name:"دايوت أوباميكانو",club:"بايرن ميونخ",country:"فرنسا",position:"مدافع"},
+{name:"جوناثان تاه",club:"بايرن ميونخ",country:"ألمانيا",position:"مدافع"},
+{name:"جوشوا كيميش",club:"بايرن ميونخ",country:"ألمانيا",position:"وسط"},
+{name:"فيتينيا",club:"باريس سان جيرمان",country:"البرتغال",position:"وسط"},
+{name:"جواو نيفيز",club:"باريس سان جيرمان",country:"البرتغال",position:"وسط"},
+{name:"نونو مينديز",club:"باريس سان جيرمان",country:"البرتغال",position:"ظهير أيسر"},
+{name:"ماركينيوس",club:"باريس سان جيرمان",country:"البرازيل",position:"مدافع"},
+{name:"ويليان باتشو",club:"باريس سان جيرمان",country:"الإكوادور",position:"مدافع"},
+{name:"ديسيريه دوي",club:"باريس سان جيرمان",country:"فرنسا",position:"جناح"},
+{name:"برادلي باركولا",club:"باريس سان جيرمان",country:"فرنسا",position:"جناح"},
+{name:"خفيتشا كفاراتسخيليا",club:"باريس سان جيرمان",country:"جورجيا",position:"جناح"},
+{name:"وارن زائير إيمري",club:"باريس سان جيرمان",country:"فرنسا",position:"وسط"},
+{name:"لوكاس شوفالييه",club:"باريس سان جيرمان",country:"فرنسا",position:"حارس"},
+{name:"فابيان رويز",club:"باريس سان جيرمان",country:"إسبانيا",position:"وسط"},
+{name:"غونزالو راموس",club:"باريس سان جيرمان",country:"البرتغال",position:"مهاجم"},
+{name:"فيرمين لوبيز",club:"برشلونة",country:"إسبانيا",position:"وسط"},
+{name:"غافي",club:"برشلونة",country:"إسبانيا",position:"وسط"},
+{name:"فرينكي دي يونغ",club:"برشلونة",country:"هولندا",position:"وسط"},
+{name:"جول كوندي",club:"برشلونة",country:"فرنسا",position:"مدافع"},
+{name:"باو كوبارسي",club:"برشلونة",country:"إسبانيا",position:"مدافع"},
+{name:"أليخاندرو بالدي",club:"برشلونة",country:"إسبانيا",position:"ظهير أيسر"},
+{name:"خوان غارسيا",club:"برشلونة",country:"إسبانيا",position:"حارس"},
+{name:"ماركوس راشفورد",club:"برشلونة",country:"إنجلترا",position:"جناح"},
+{name:"داني أولمو",club:"برشلونة",country:"إسبانيا",position:"وسط هجومي"},
+{name:"أنطوان غريزمان",club:"أتلتيكو مدريد",country:"فرنسا",position:"مهاجم"},
+{name:"خوليان ألفاريز",club:"أتلتيكو مدريد",country:"الأرجنتين",position:"مهاجم"},
+{name:"أليكس باينا",club:"أتلتيكو مدريد",country:"إسبانيا",position:"وسط"},
+{name:"بابلو باريوس",club:"أتلتيكو مدريد",country:"إسبانيا",position:"وسط"},
+{name:"يان أوبلاك",club:"أتلتيكو مدريد",country:"سلوفينيا",position:"حارس"},
+{name:"نيكو ويليامز",club:"أتلتيك بلباو",country:"إسبانيا",position:"جناح"},
+{name:"إيناكي ويليامز",club:"أتلتيك بلباو",country:"غانا",position:"جناح"},
+{name:"إيسكو",club:"ريال بيتيس",country:"إسبانيا",position:"وسط"},
+{name:"أنطوني",club:"ريال بيتيس",country:"البرازيل",position:"جناح"},
+{name:"لوكا مودريتش",club:"ميلان",country:"كرواتيا",position:"وسط"},
+{name:"رافاييل لياو",club:"ميلان",country:"البرتغال",position:"جناح"},
+{name:"كريستيان بوليسيتش",club:"ميلان",country:"أمريكا",position:"جناح"},
+{name:"مايك ماينان",club:"ميلان",country:"فرنسا",position:"حارس"},
+{name:"أدريان رابيو",club:"ميلان",country:"فرنسا",position:"وسط"},
+{name:"لاوتارو مارتينيز",club:"إنتر",country:"الأرجنتين",position:"مهاجم"},
+{name:"ماركوس تورام",club:"إنتر",country:"فرنسا",position:"مهاجم"},
+{name:"نيكولو باريلا",club:"إنتر",country:"إيطاليا",position:"وسط"},
+{name:"أليساندرو باستوني",club:"إنتر",country:"إيطاليا",position:"مدافع"},
+{name:"هاكان تشالهان أوغلو",club:"إنتر",country:"تركيا",position:"وسط"},
+{name:"يان سومر",club:"إنتر",country:"سويسرا",position:"حارس"},
+{name:"دينزل دومفريس",club:"إنتر",country:"هولندا",position:"ظهير أيمن"},
+{name:"دوسان فلاهوفيتش",club:"يوفنتوس",country:"صربيا",position:"مهاجم"},
+{name:"كينان يلدز",club:"يوفنتوس",country:"تركيا",position:"جناح"},
+{name:"فرانسيسكو كونسيساو",club:"يوفنتوس",country:"البرتغال",position:"جناح"},
+{name:"مانويل لوكاتيلي",club:"يوفنتوس",country:"إيطاليا",position:"وسط"},
+{name:"جليسون بريمر",club:"يوفنتوس",country:"البرازيل",position:"مدافع"},
+{name:"سكوت ماكتوميناي",club:"نابولي",country:"اسكتلندا",position:"وسط"},
+{name:"روميلو لوكاكو",club:"نابولي",country:"بلجيكا",position:"مهاجم"},
+{name:"ماتيو بوليتانو",club:"نابولي",country:"إيطاليا",position:"جناح"},
+{name:"أليكس ميريت",club:"نابولي",country:"إيطاليا",position:"حارس"},
+{name:"باولو ديبالا",club:"روما",country:"الأرجنتين",position:"وسط هجومي"},
+{name:"ماتياس سولي",club:"روما",country:"الأرجنتين",position:"جناح"},
+{name:"إيفان فيرغسون",club:"روما",country:"أيرلندا",position:"مهاجم"},
+{name:"ماتيو ريتيغي",club:"القادسية",country:"إيطاليا",position:"مهاجم"},
+{name:"كريستيانو رونالدو",club:"النصر",country:"البرتغال",position:"مهاجم"},
+{name:"جواو فيليكس",club:"النصر",country:"البرتغال",position:"مهاجم"},
+{name:"ساديو ماني",club:"النصر",country:"السنغال",position:"جناح"},
+{name:"مارسيلو بروزوفيتش",club:"النصر",country:"كرواتيا",position:"وسط"},
+{name:"كريم بنزيما",club:"الاتحاد",country:"فرنسا",position:"مهاجم"},
+{name:"نغولو كانتي",club:"الاتحاد",country:"فرنسا",position:"وسط"},
+{name:"فابينيو",club:"الاتحاد",country:"البرازيل",position:"وسط"},
+{name:"موسى ديابي",club:"الاتحاد",country:"فرنسا",position:"جناح"},
+{name:"سالم الدوسري",club:"الهلال",country:"السعودية",position:"جناح"},
+{name:"ياسين بونو",club:"الهلال",country:"المغرب",position:"حارس"},
+{name:"روبن نيفيز",club:"الهلال",country:"البرتغال",position:"وسط"},
+{name:"سيرجي ميلينكوفيتش سافيتش",club:"الهلال",country:"صربيا",position:"وسط"},
+{name:"داروين نونيز",club:"الهلال",country:"الأوروغواي",position:"مهاجم"},
+{name:"ليونيل ميسي",club:"إنتر ميامي",country:"الأرجنتين",position:"مهاجم"},
+{name:"لويس سواريز",club:"إنتر ميامي",country:"الأوروغواي",position:"مهاجم"},
+{name:"نيمار",club:"سانتوس",country:"البرازيل",position:"جناح"},
+{name:"سيرجيو بوسكيتس",club:"إنتر ميامي",country:"إسبانيا",position:"وسط"},
+{name:"جوردي ألبا",club:"إنتر ميامي",country:"إسبانيا",position:"ظهير أيسر"},
+{name:"توماس مولر",club:"فانكوفر",country:"ألمانيا",position:"وسط هجومي"},
+{name:"ألفونسو ديفيز",club:"بايرن ميونخ",country:"كندا",position:"ظهير أيسر"},
+{name:"أنخيل دي ماريا",club:"روزاريو سنترال",country:"الأرجنتين",position:"جناح"},
+{name:"ماريو غوتزه",club:"فرانكفورت",country:"ألمانيا",position:"وسط"},
+{name:"ماركو رويس",club:"لوس أنجلوس غالاكسي",country:"ألمانيا",position:"وسط"},
+{name:"سيرجيو راموس",club:"مونتيري",country:"إسبانيا",position:"مدافع"},
+{name:"خوان ماتا",club:"وستيرن سيدني",country:"إسبانيا",position:"وسط"},
+{name:"أيمن حسين",club:"القوة الجوية",country:"العراق",position:"مهاجم"},
+{name:"زيدان إقبال",club:"أوتريخت",country:"العراق",position:"وسط"},
+{name:"علي جاسم",club:"النجف",country:"العراق",position:"جناح"},
+{name:"إبراهيم بايش",club:"القوة الجوية",country:"العراق",position:"وسط"},
+{name:"مهند علي",club:"الشرطة",country:"العراق",position:"مهاجم"},
+{name:"علي عدنان",club:"النجف",country:"العراق",position:"ظهير أيسر"},
+{name:"أمجد عطوان",club:"زاخو",country:"العراق",position:"وسط"},
+{name:"ريبين سولاقا",club:"سيول",country:"العراق",position:"مدافع"},
+{name:"ميرخاس دوسكي",club:"فيكتوريا بلزن",country:"العراق",position:"ظهير أيسر"},
+{name:"صفاء هادي",club:"الشرطة",country:"العراق",position:"وسط"},
+{name:"جلال حسن",club:"الزوراء",country:"العراق",position:"حارس"},
+{name:"أحمد يحيى",club:"الشرطة",country:"العراق",position:"ظهير أيسر"},
+{name:"سعد ناطق",club:"القوة الجوية",country:"العراق",position:"مدافع"},
+{name:"مناف يونس",club:"الشرطة",country:"العراق",position:"مدافع"},
+{name:"حسين علي",club:"هيرنفين",country:"العراق",position:"ظهير أيمن"},
+{name:"كيفن يعقوب",club:"آرهوس",country:"العراق",position:"وسط"},
+{name:"دانيلو السعد",club:"هيرنفين",country:"العراق",position:"جناح"},
+{name:"بلند حسن",club:"دهوك",country:"العراق",position:"جناح"},
+{name:"محمد قاسم",club:"النجف",country:"العراق",position:"وسط"},
+{name:"يوسف الأمين",club:"الوحدة",country:"العراق",position:"جناح"},
+{name:"ماركو فرج",club:"سترومسغودست",country:"العراق",position:"جناح"},
+{name:"أمير العماري",club:"هالمستاد",country:"العراق",position:"وسط"},
+{name:"أوسامة رشيد",club:"أربيل",country:"العراق",position:"وسط"},
+{name:"بشار رسن",club:"القوة الجوية",country:"العراق",position:"وسط"},
+{name:"علاء عباس",club:"الزوراء",country:"العراق",position:"مهاجم"},
+{name:"حسن عبد الكريم",club:"الزوراء",country:"العراق",position:"جناح"},
+{name:"حسن رائد",club:"الشرطة",country:"العراق",position:"ظهير أيسر"},
+{name:"أحمد مكنزي",club:"الزوراء",country:"العراق",position:"ظهير أيمن"},
+{name:"أحمد فاضل",club:"الزوراء",country:"العراق",position:"وسط"},
+{name:"لوكاس شليمون",club:"أوربرو",country:"العراق",position:"وسط"},
+];
+let secret=players[Math.floor(Math.random()*players.length)];
+let score=0, count=1;
+let chat=document.getElementById('chat');
+function add(t){chat.innerHTML+=`<br>${t}`; chat.scrollTop=chat.scrollHeight}
+function askQ(q){add(`👤 انت: ${q}`); answer(q)}
+function sendText(){
+let v=document.getElementById('input').value.trim();
+if(!v) return;
+let found=players.find(p=>p.name===v || p.name.includes(v) || v.includes(p.name));
+if(found){ checkGuess(found.name); }
+else { add(`👤 انت: ${v}`); answer(v); }
+document.getElementById('input').value='';
+}
+function answer(q){
+let a="لا ❌";
+if(q.includes("ريال مدريد")) a = secret.club==="ريال مدريد" ? "نعم ✅" : "لا ❌";
+else if(q.includes("برشلونة")) a = secret.club==="برشلونة" ? "نعم ✅" : "لا ❌";
+else if(q.includes("إنجليزي")) a = ["مانشستر سيتي","ليفربول","أرسنال","تشيلسي","مانشستر يونايتد","توتنهام","نيوكاسل","كريستال بالاس","وست هام","إيفرتون","نوتنغهام فورست","أستون فيلا","بورنموث"].includes(secret.club) ? "نعم ✅" : "لا ❌";
+else if(q.includes("مهاجم")) a = secret.position.includes("مهاجم") ? "نعم ✅" : "لا ❌";
+else if(q.includes("وسط")) a = secret.position.includes("وسط") ? "نعم ✅" : "لا ❌";
+else if(q.includes("مدافع")) a = secret.position.includes("مدافع") ? "نعم ✅" : "لا ❌";
+else if(q.includes("حارس")) a = secret.position==="حارس" ? "نعم ✅" : "لا ❌";
+else if(q.includes("أوروبي")) a = ["فرنسا","إنجلترا","إسبانيا","إيطاليا","ألمانيا","بلجيكا","هولندا","البرتغال","كرواتيا","بولندا","النرويج","السويد","اسكتلندا","سلوفينيا","صربيا","سويسرا","تركيا","جورجيا","أيرلندا","المجر"].includes(secret.country) ? "نعم ✅" : "لا ❌";
+else if(q.includes("عربي")) a = ["مصر","المغرب","السعودية","العراق"].includes(secret.country) ? "نعم ✅" : "لا ❌";
+else if(q.includes("السعودية")) a = ["النصر","الاتحاد","الهلال","القادسية"].includes(secret.club) ? "نعم ✅" : "لا ❌";
+else if(q.includes("يلعب")) a = `يلعب في ${secret.club}`;
+else if(q.includes("منتخب")||q.includes("بلد")) a = `منتخبه ${secret.country}`;
+else if(q.includes("مركز")) a = `مركزه ${secret.position}`;
+else a = "ما فهمت سؤالك، جرب سؤال مقترح 👆";
+add(`🤖 اللعبة: ${a}`);
+}
+function checkGuess(name){
+if(name===secret.name){ score+=10; document.getElementById('score').innerText=score; add(`🎉 صح! هو ${secret.name} من ${secret.club} - +10 نقاط`); setTimeout(newGame,1500); }
+else { add(`❌ مو ${name}، حاول بعد`); }
+}
+function newGame(){ secret=players[Math.floor(Math.random()*players.length)]; count++; document.getElementById('count').innerText=count; chat.innerHTML="لاعب جديد! اسألني... 👇"; }
+function voice(){
+let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Rec){ alert("متصفحك ما يدعم الصوت، استخدم الكتابة"); return; }
+let r=new Rec(); r.lang='ar-IQ'; r.start();
+r.onresult=e=>{ let t=e.results[0][0].transcript; document.getElementById('input').value=t; sendText(); };
+}
+</script>
+</body>
+</html>
