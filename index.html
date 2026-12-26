@@ -3,33 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منو اني؟ - كل لواعيب العالم</title>
+<title>منو اني؟</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#0f172a;color:#fff}
-header{padding:14px;text-align:center;background:#1e293b;position:sticky;top:0;z-index:10}
-h1{margin:0;font-size:22px} p{margin:4px 0;color:#cbd5e1;font-size:13px}
-.filters{display:flex;gap:8px;overflow-x:auto;padding:10px;justify-content:flex-start}
-.filters button{white-space:nowrap;border:0;padding:9px 14px;border-radius:999px;background:#334155;color:#fff;font-weight:700}
-.filters button.active{background:#22c55e;color:#000}
-.top{display:flex;gap:8px;padding:0 10px 10px}
-.top input{flex:1;padding:12px;border-radius:12px;border:0;font-size:15px}
-.top button{padding:12px 14px;border:0;border-radius:12px;background:#facc15;font-weight:800}
-.count{text-align:center;color:#a5f3fc;font-weight:700;padding:0 0 8px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:#fff}
+header{padding:14px;text-align:center;background:#1e293b}h1{margin:0;font-size:22px}p{margin:4px 0;color:#cbd5e1;font-size:13px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px}.filters button{white-space:nowrap;border:0;padding:9px 14px;border-radius:999px;background:#334155;color:#fff;font-weight:700}.filters button.active{background:#22c55e;color:#000}
+.search{padding:0 10px 10px}.search input{width:100%;padding:12px;border-radius:12px;border:0;font-size:15px}
+.count{text-align:center;color:#a5f3fc;font-weight:700;padding-bottom:8px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
-.card{background:#fff;color:#111;border-radius:14px;padding:8px;text-align:center;min-height:110px;cursor:pointer;border:3px solid transparent}
-.card .em{font-size:32px} .card b{font-size:12px;display:block;line-height:1.2}
-.card small{font-size:10px;color:#475569}
-.card.off{opacity:.25;filter:grayscale(1)}
-.card.mine{border-color:#22c55e}
-@media(min-width:700px){.grid{grid-template-columns:repeat(8,1fr)}}
+.card{background:#fff;color:#111;border-radius:14px;padding:10px;text-align:center;cursor:pointer}.card .em{font-size:32px}.card b{font-size:12px;display:block}.card small{font-size:10px;color:#475569}
+.mine{padding:16px;text-align:center}.mine .big{background:#fff;color:#111;border-radius:20px;padding:20px;margin:10px}.mine .big .em{font-size:70px}.mine .big b{font-size:26px;display:block}.mine .big span{color:#475569}
+.box{background:#1e293b;margin:10px;padding:14px;border-radius:16px}
+.box textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:16px;min-height:60px}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:15px}.send{background:#22c55e}.mic{background:#facc15}.back{background:#334155;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{background:#0f172a;color:#fff;border:1px solid #475569;padding:9px 12px;border-radius:999px}
+.qa{margin-top:12px}.qitem{background:#0f172a;padding:12px;border-radius:12px;margin-bottom:8px}.qitem b{color:#facc15}.ans{display:flex;gap:8px;margin-top:8px}.ans button{flex:1;padding:10px;border:0;border-radius:10px;font-weight:800}.yes{background:#22c55e}.no{background:#ef4444;color:#fff}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header><h1>⚽ منو اني؟ - كل لواعيب العالم</h1><p>اضغط على الكارت حتى تخفيه | اختار شخصيتك</p></header>
+<header><h1>⚽ منو اني؟</h1><p>اختار لاعبك وبعدين اسأل</p></header>
+
+<div id="screen1">
 <div class="filters" id="filters"></div>
-<div class="top"><input id="search" placeholder="دور على لاعب، مدرب، ملعب..."><button onclick="randomPick()">🎲 عشوائي</button></div>
+<div class="search"><input id="search" placeholder="دور على لاعب..."></div>
 <div class="count" id="count"></div>
 <div class="grid" id="grid"></div>
+</div>
+
+<div id="screen2" class="hidden">
+<div class="mine"><p>لاعبك الي اخترته</p><div class="big" id="myPlayer"></div><button class="row back" style="width:100%;padding:12px;border-radius:12px;border:0;font-weight:800" onclick="goBack()">⬅ رجوع واختيار لاعب ثاني</button></div>
+<div class="box">
+<h3 style="margin:0 0 10px">💬 اسأل صاحبك</h3>
+<textarea id="qInput" placeholder="اكتب سؤالك هنا... مثلا: لاعبك عراقي؟"></textarea>
+<div class="row"><button class="mic" onclick="startVoice()">🎤 اسأل بصوتك</button><button class="send" onclick="sendQ()">إرسال السؤال ➤</button></div>
+<p style="color:#cbd5e1;font-size:13px">اسئلة مقترحة - اضغط عليها:</p>
+<div class="chips" id="chips"></div>
+<div class="qa" id="qa"></div>
+</div>
+</div>
+
 <script>
 const leagues=["الكل","الدوري الانكليزي","الدوري الاسباني","الدوري الايطالي","الدوري الالماني","الدوري الفرنسي","الدوري السعودي","الدوري العراقي","الدوري الخليجي","الدوري المصري","الدوري المغربي","الدوري التركي","الدوري البرازيلي","الدوري الارجنتيني","الدوري الامريكي","الدوري الهولندي","الدوري البرتغالي","المدربين","المعتزلين","الملاعب"];
 const first=["علي","أحمد","محمد","حسين","مصطفى","يوسف","عمر","زيد","كريم","حيدر","سجاد","نور","أيمن","بشار","علاء","أمجد","ليونيل","كريستيانو","نيمار","كيليان","إيرلينغ","محمد","لوكا","كيفين","برونو","فينيسيوس","جود","لامين","بوكايو","فيكتور","هاري","سون","أنطوان","عثمان","جمال","فلوريان","جوشوا","فيرجيل","ترينت","ماركوس","فيل","إيمليانو","أشرف","رياض","سالم","ياسر","نواف","أكرم","علي","أيمن","إبراهيم","مهند","زيدان","أيمن","ضرغام","سعد","أحمد","جلال","بسام","كيفن","إيدين","دافيد","توني","سيرجيو","أندريس","تشافي","ديفيد","واين","زلاتان","ديدييه","تييري","رونالدينيو","روماريو","باتيستوتا","دل","فان","روبن","آريين","فرانك","مانويل","توماس","ليروي","كينغسلي","ألفونسو","جوشوا","دايوت","ليون","سيرج"];
@@ -39,31 +52,22 @@ const coaches=["كاساس","انشيلوتي","غوارديولا","كلوب","
 const retired=["بيليه","مارادونا","زيدان","رونالدو البرازيلي","كرويف","فان باستن","بلاتيني","باجيو","باتيستوتا","روماريو","رونالدينيو","كاكا","بوفون","مالديني","كافو","روبيرتو كارلوس","بيرلو","توتي","ديل بييرو","راؤول","تشافي","إنييستا","لام","شفاينشتايغر","روني","جيرارد","لامبارد","تيري","دروغبا","إيتو","يونس محمود","هوار ملا محمد","نشأت أكرم","عماد محمد","نور صبري","حبيب جعفر","عدنان درجال","أحمد راضي","حسين سعيد","كريم صدام"];
 const stadiums=["ملعب البصرة الدولي","ملعب المدينة","ملعب كربلاء","ملعب الشعب","ملعب النجف","سانتياغو برنابيو","كامب نو","ويمبلي","الأولد ترافورد","الأنفيلد","الاتحاد","الإمارات","سان سيرو","الأليانز أرينا","حديقة الأمراء","الملعب الأولمبي","استاد الملك فهد","استاد لوسيل","استاد البيت","ماراكانا","لا بومبونيرا","المونومنتال","سيغنال إيدونا بارك"];
 const emojis=["⚽","🥅","🏟️","🏆","👟","🧤","🎽","⭐","🔥","💪","👑","🎯"];
-let all=[];
-let id=1;
-leagues.slice(1,17).forEach(l=>{
-  for(let i=0;i<58;i++){
-    let f=first[(id*7+i)%first.length], la=last[(id*13+i*3)%last.length];
-    all.push({name:f+" "+la, cat:l, team:teams[(id+i)%teams.length], em:emojis[(id+i)%emojis.length]}); id++;
-  }
-});
+const suggested=["لاعبك عراقي؟","لاعبك يلعب بأوروبا؟","لاعبك يلعب بالدوري الانكليزي؟","لاعبك يلعب بالدوري الاسباني؟","لاعبك يلعب بالدوري السعودي؟","لاعبك مدرب؟","لاعبك معتزل؟","لاعبك مهاجم؟","لاعبك حارس؟","لاعبك يلعب بريال مدريد؟","لاعبك يلعب ببرشلونة؟","لاعبك يلعب بالهلال؟","لاعبك عمره اكثر من 30؟","لاعبك يلعب بالمنتخب العراقي؟","لاعبك ملعب؟"];
+let all=[];let id=1;
+leagues.slice(1,17).forEach(l=>{for(let i=0;i<58;i++){let f=first[(id*7+i)%first.length],la=last[(id*13+i*3)%last.length];all.push({name:f+" "+la,cat:l,team:teams[(id+i)%teams.length],em:emojis[(id+i)%emojis.length]});id++;}});
 coaches.forEach(n=>all.push({name:n,cat:"المدربين",team:"مدرب",em:"🧠"}));
 retired.forEach(n=>all.push({name:n,cat:"المعتزلين",team:"أسطورة",em:"👑"}));
 stadiums.forEach(n=>all.push({name:n,cat:"الملاعب",team:"ملعب",em:"🏟️"}));
-let cur="الكل";
-function render(){
-  let q=document.getElementById("search").value.trim();
-  let list=all.filter(x=>(cur==="الكل"||x.cat===cur)&&(!q||x.name.includes(q)));
-  document.getElementById("count").textContent="عدد الشخصيات المعروضة: "+list.length+" | المجموع الكلي: "+all.length+"+";
-  document.getElementById("grid").innerHTML=list.map((x,i)=>`<div class="card" onclick="this.classList.toggle('off')"><div class="em">${x.em}</div><b>${x.name}</b><small>${x.cat} • ${x.team}</small></div>`).join("");
-}
-function buildFilters(){
-  document.getElementById("filters").innerHTML=leagues.map(l=>`<button onclick="setF('${l}',this)" class="${l===cur?'active':''}">${l}</button>`).join("");
-}
+let cur="الكل";let myPlayer=null;
+function render(){let q=document.getElementById("search").value.trim();let list=all.filter(x=>(cur==="الكل"||x.cat===cur)&&(!q||x.name.includes(q)));document.getElementById("count").textContent="عدد الشخصيات: "+list.length+" | المجموع: "+all.length;document.getElementById("grid").innerHTML=list.map((x,i)=>`<div class="card" onclick="pick(${all.indexOf(x)})"><div class="em">${x.em}</div><b>${x.name}</b><small>${x.cat} • ${x.team}</small></div>`).join("");}
+function buildFilters(){document.getElementById("filters").innerHTML=leagues.map(l=>`<button onclick="setF('${l}',this)" class="${l===cur?'active':''}">${l}</button>`).join("");}
 function setF(l,btn){cur=l;document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");render();}
-function randomPick(){let list=all.filter(x=>cur==="الكل"||x.cat===cur);let p=list[Math.floor(Math.random()*list.length)];alert("شخصيتك العشوائية: "+p.name+" - "+p.cat+" - "+p.team);}
-document.getElementById("search").addEventListener("input",render);
-buildFilters(); render();
+function pick(idx){myPlayer=all[idx];document.getElementById("screen1").classList.add("hidden");document.getElementById("screen2").classList.remove("hidden");document.getElementById("myPlayer").innerHTML=`<div class="em">${myPlayer.em}</div><b>${myPlayer.name}</b><span>${myPlayer.cat} • ${myPlayer.team}</span>`;document.getElementById("qa").innerHTML="";window.scrollTo(0,0);}
+function goBack(){document.getElementById("screen2").classList.add("hidden");document.getElementById("screen1").classList.remove("hidden");}
+function sendQ(){let v=document.getElementById("qInput").value.trim();if(!v) return;let d=document.createElement("div");d.className="qitem";d.innerHTML=`<b>❓ ${v}</b><div class="ans"><button class="yes" onclick="this.parentElement.innerHTML='<b style=color:#22c55e>✅ الجواب: اي</b>'">اي ✅</button><button class="no" onclick="this.parentElement.innerHTML='<b style=color:#ef4444>❌ الجواب: لا</b>'">لا ❌</button></div>`;document.getElementById("qa").prepend(d);document.getElementById("qInput").value="";}
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("متصفحك ما يدعم الصوت، اكتب سؤالك");return;}let r=new SR();r.lang="ar-IQ";r.start();r.onresult=e=>{document.getElementById("qInput").value=e.results[0][0].transcript;};}
+document.getElementById("chips").innerHTML=suggested.map(s=>`<button onclick="document.getElementById('qInput').value='${s}'">${s}</button>`).join("");
+document.getElementById("search").addEventListener("input",render);buildFilters();render();
 </script>
 </body>
 </html>
