@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خمن اللاعب v72</title>
+<title>خمن اللاعب v73</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
@@ -16,6 +16,21 @@ body {
 }
 .screen { display: none; max-width: 520px; margin: auto; }
 .screen.on { display: block; }
+.topbar {
+  background: rgb(124,58,237);
+  padding: 14px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid white;
+  object-fit: cover;
+}
 .big {
   width: 100%;
   padding: 15px;
@@ -32,6 +47,7 @@ body {
 .big.gray { background: rgb(51,65,85); }
 .big.red { background: rgb(239,68,68); }
 .big.white { background: white; color: black; }
+.big.blue { background: rgb(24,119,242); }
 input {
   width: 100%;
   padding: 14px;
@@ -53,16 +69,8 @@ input {
   cursor: pointer;
   font-weight: bold;
 }
-.grid2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.player-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pcard {
   background: white;
   color: black;
@@ -72,28 +80,10 @@ input {
   cursor: pointer;
   overflow: hidden;
 }
-.pcard img {
-  width: 100%;
-  height: 130px;
-  object-fit: cover;
-  background: rgb(226,232,240);
-}
-.pcard.sel {
-  border: 3px solid rgb(34,197,94);
-  background: rgb(220,252,231);
-}
-.q {
-  background: rgb(51,65,85);
-  padding: 12px;
-  border-radius: 12px;
-  margin: 5px 0;
-  cursor: pointer;
-}
-.q.burned {
-  background: rgb(17,17,17);
-  opacity: 0.4;
-  text-decoration: line-through;
-}
+.pcard img { width: 100%; height: 130px; object-fit: cover; background: rgb(226,232,240); }
+.pcard.sel { border: 3px solid rgb(34,197,94); background: rgb(220,252,231); }
+.q { background: rgb(51,65,85); padding: 12px; border-radius: 12px; margin: 5px 0; cursor: pointer; }
+.q.burned { background: rgb(17,17,17); opacity: 0.4; text-decoration: line-through; }
 .selPlayerBox {
   background: white;
   color: black;
@@ -104,11 +94,7 @@ input {
   margin: 10px 0;
   overflow: hidden;
 }
-.selPlayerBox img {
-  width: 100%;
-  height: 260px;
-  object-fit: cover;
-}
+.selPlayerBox img { width: 100%; height: 260px; object-fit: cover; }
 .topQ {
   background: white;
   color: black;
@@ -132,43 +118,78 @@ input {
 </head>
 <body>
 
+<!-- الواجهة الاولى -->
 <div id="s-login" class="screen on">
   <div style="text-align:center;padding:20px 0">
-    <div style="font-size:70px">⚽🔒</div>
-    <h1>خمن اللاعب</h1>
-    <p>v72 - مفكك ونظيف</p>
+    <div style="font-size:90px">⚽</div>
+    <h1 style="font-size:32px">خمن اللاعب</h1>
+    <div style="background:rgb(30,41,59);padding:14px;border-radius:14px;margin:10px 0">
+      <b style="font-size:20px">منو اني ؟</b>
+      <br>
+      <span style="color:rgb(165,180,252)">سجل دخول حتى نعرف منو انت، ويصير عندك ايدي وتصنيف</span>
+    </div>
   </div>
-  <button class="big white" onclick="loginGoogle()">
-    دخول بجيميل - Google
-  </button>
+  <button class="big white" onclick="loginGoogle()">دخول بجيميل - Google</button>
+  <button class="big blue" onclick="loginFacebook()">دخول بالفيس - Facebook</button>
+  <div style="border-top:1px solid rgb(51,65,85);margin:12px 0;padding-top:12px">
+    <input id="phoneNum" placeholder="رقم تلفونك - مثال +9647701234567">
+    <div id="recaptcha"></div>
+    <button class="big green" onclick="loginPhone()">دز كود للرقم</button>
+    <input id="phoneCode" placeholder="اكتب الكود اللي وصلك" style="display:none">
+    <button class="big orange" id="phoneVerifyBtn" onclick="verifyPhoneCode()" style="display:none">تأكيد الكود</button>
+  </div>
+  <p style="text-align:center;color:rgb(148,163,184)">v73</p>
 </div>
 
+<!-- الواجهة الثانية -->
 <div id="s-mode" class="screen">
-  <h2 id="welcome">اهلا 👋</h2>
-  <p id="myIDShow"></p>
-  <button class="big" onclick="playSolo()">
-    وحدي ضد الجهاز - ذكي!
-  </button>
-  <button class="big orange" onclick="go('s-league')">
-    اختار لاعبك
-  </button>
+  <div class="topbar">
+    <img id="myAvatar" class="avatar" src="https://ui-avatars.com/api/?name=Player&background=7c3aed&color=fff&size=128">
+    <div style="flex:1;text-align:right">
+      <b id="welcome" style="font-size:18px">اهلا</b>
+      <br>
+      <span id="myIDShow" style="font-size:13px"></span>
+      <br>
+      <span style="font-size:13px">التصنيف: <b id="myRank">مبتدئ</b></span>
+      <br>
+      <span style="font-size:13px">كم كيم: <b id="myGames">0</b> | فوز: <b id="myWins">0</b></span>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="big green" onclick="createRoom()">انشاء غرفة</button>
+    <button class="big orange" onclick="go('s-friend')">دخول غرفة بكود</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="big" onclick="playSolo()">لعب عام - وحدي ضد الجهاز</button>
+    <button class="big gray" onclick="go('s-league')">الدوريات والمنتخبات</button>
+    <button class="big gray" onclick="logout()">تسجيل خروج</button>
+  </div>
+</div>
+
+<div id="s-friend" class="screen">
+  <button class="big gray" onclick="go('s-mode')">رجوع</button>
+  <h2>دخول غرفة بكود</h2>
+  <input id="friendRoomInput" placeholder="اكتب الكود هنا">
+  <button class="big orange" onclick="alert('دخلت الغرفة - هاي النسخة لعب عام')">دخول</button>
 </div>
 
 <div id="s-league" class="screen">
   <button class="big gray" onclick="go('s-mode')">رجوع</button>
-  <h2>1 - اختار الدوري</h2>
+  <h2>اختار الدوري او المنتخب</h2>
   <div class="grid2" id="leagues"></div>
 </div>
 
 <div id="s-club" class="screen">
   <button class="big gray" onclick="go('s-league')">رجوع</button>
-  <h2 id="leagueTitle">2 - اختار النادي</h2>
+  <h2 id="leagueTitle">اختار النادي</h2>
   <div class="grid2" id="clubs"></div>
 </div>
 
 <div id="s-player" class="screen">
   <button class="big gray" onclick="go('s-club')">رجوع</button>
-  <h2 id="clubTitle">3 - اختار لاعبك</h2>
+  <h2 id="clubTitle">اختار لاعبك</h2>
   <div id="selBox" class="selPlayerBox">
     <img id="selImg" src="">
     <br>
@@ -177,23 +198,19 @@ input {
     <small id="selInfo"></small>
     <div id="selCV" style="text-align:right;background:rgb(241,245,249);padding:12px;margin:10px;border-radius:12px;font-size:14px;line-height:1.9;color:black"></div>
   </div>
-  <button class="big green" id="startBtn" onclick="startGame()" style="display:none">
-    ابدأ اللعب
-  </button>
+  <button class="big green" id="startBtn" onclick="startGame()" style="display:none">ابدأ اللعب</button>
   <input id="search" placeholder="ابحث عن لاعب..." oninput="renderPlayers()">
   <div class="player-grid" id="players"></div>
 </div>
 
 <div id="s-game" class="screen">
   <button class="big gray" onclick="go('s-mode')">خروج من اللعبة</button>
-
   <div id="myQBox" class="myQBox">
     <div>سؤالك:</div>
     <b id="myQText"></b>
     <br>
     <span id="myQAns">ينتظر جواب...</span>
   </div>
-
   <div id="topQBox" class="topQ">
     <div>الجهاز يسألك:</div>
     <b id="topQText"></b>
@@ -201,22 +218,19 @@ input {
     <button style="background:rgb(34,197,94);color:white;padding:14px 28px;border:0;border-radius:12px;font-size:18px" onclick="answerTop('نعم')">نعم</button>
     <button style="background:rgb(239,68,68);color:white;padding:14px 28px;border:0;border-radius:12px;font-size:18px" onclick="answerTop('لا')">لا</button>
   </div>
-
   <p id="myInfo" style="text-align:center;color:rgb(170,170,170)"></p>
   <p>انت اخترت <b id="myPick"></b></p>
   <p>الادلة: <span id="cluesText">بعد ما سألت</span></p>
-
   <div id="gameArea">
     <h3>اسأل عن لاعب الخصم:</h3>
     <div id="qs"></div>
-    <input id="customQ" placeholder="اكتب سؤالك: يلعب باوربا؟ جنسيته عربية؟">
+    <input id="customQ" placeholder="اكتب سؤالك: يلعب في اسيا؟ يلعب بالدوري العراقي؟">
     <button class="big" onclick="sendCustom()">دز السؤال</button>
     <hr>
     <h3>او خمن بالكتابة:</h3>
-    <input id="guess" placeholder="اكتب اسم اللاعب...">
+    <input id="guess" placeholder="اكتب ايمن او لوكا...">
     <button class="big orange" onclick="guessPlayer()">خمن!</button>
   </div>
-
   <div id="endBox" style="display:none;background:white;color:black;padding:16px;border-radius:14px;text-align:center">
     <h2 id="endTitle"></h2>
     <p id="endText"></p>
@@ -233,45 +247,72 @@ var firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 var auth = firebase.auth();
-
-var OWNER_EMAILS = [
-  "abd9893" + AT + "gmail.com",
-  "isamr8899" + AT + "gmail.com"
-];
+var OWNER_EMAILS = ["abd9893" + AT + "gmail.com", "isamr8899" + AT + "gmail.com"];
 
 function loginGoogle() {
   var p = new firebase.auth.GoogleAuthProvider();
   auth.signInWithPopup(p);
 }
+function loginFacebook() {
+  var p = new firebase.auth.FacebookAuthProvider();
+  auth.signInWithPopup(p);
+}
+var phoneConfirm = null;
+function loginPhone() {
+  var num = document.getElementById("phoneNum").value.trim();
+  if (!num) { alert("اكتب رقمك اولاً"); return; }
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha", { size: "invisible" });
+  }
+  auth.signInWithPhoneNumber(num, window.recaptchaVerifier).then(function(c) {
+    phoneConfirm = c;
+    document.getElementById("phoneCode").style.display = "block";
+    document.getElementById("phoneVerifyBtn").style.display = "block";
+  });
+}
+function verifyPhoneCode() {
+  var code = document.getElementById("phoneCode").value.trim();
+  if (phoneConfirm) { phoneConfirm.confirm(code); }
+}
+function logout() { auth.signOut().then(function() { go("s-login"); }); }
 
 var myName = "لاعب";
 var myPlayerID = "";
-var myGameID = "";
+var myWins = 0;
+var myGamesCount = 0;
 
 function uidTo8(uid) {
   var h = 0;
-  for (var i = 0; i < uid.length; i++) {
-    h = (h * 31 + uid.charCodeAt(i)) >>> 0;
-  }
+  for (var i = 0; i < uid.length; i++) { h = (h * 31 + uid.charCodeAt(i)) >>> 0; }
   return String(10000000 + (h % 89999999)).substring(0, 8);
+}
+function getRank(w) {
+  if (w < 5) { return "مبتدئ"; }
+  if (w < 15) { return "محترف"; }
+  if (w < 30) { return "نجم"; }
+  return "اسطورة";
 }
 
 auth.onAuthStateChanged(function(user) {
   if (!user) { go("s-login"); return; }
   myName = user.displayName || user.email || "لاعب";
   var isOwner = OWNER_EMAILS.indexOf(user.email) !== -1;
-  if (isOwner) {
-    myPlayerID = "1";
-    myGameID = "ID-1";
-  } else {
-    myPlayerID = uidTo8(user.uid);
-    myGameID = "ID-" + myPlayerID;
-  }
+  if (isOwner) { myPlayerID = "1"; } else { myPlayerID = uidTo8(user.uid); }
   document.getElementById("welcome").innerText = "اهلا " + myName;
   document.getElementById("myIDShow").innerText = "ID: " + myPlayerID + (isOwner ? " 👑 مؤسس" : "");
+  document.getElementById("myRank").innerText = getRank(myWins);
+  document.getElementById("myWins").innerText = myWins;
+  document.getElementById("myGames").innerText = myGamesCount;
+  if (user.photoURL) { document.getElementById("myAvatar").src = user.photoURL; }
   renderLeagues();
   go("s-mode");
 });
+
+function createRoom() {
+  var code = String(Math.floor(1000 + Math.random() * 9000));
+  alert("انشأت غرفة - كودك: " + code + " دزه لصديقك");
+  go("s-friend");
+}
 
 var PLAYER_INFO = {
   "مبابي": { num: 9, nat: "فرنسا", career: "موناكو - باريس - ريال مدريد" },
@@ -279,43 +320,28 @@ var PLAYER_INFO = {
   "رونالدو": { num: 7, nat: "البرتغال", career: "سبورتينغ - مان يونايتد - ريال مدريد - يوفنتوس - النصر" },
   "ميسي": { num: 10, nat: "الارجنتين", career: "برشلونة - باريس - انتر ميامي" },
   "حكيمي": { num: 2, nat: "المغرب", career: "ريال مدريد - دورتموند - انتر - باريس" },
-  "محرز": { num: 7, nat: "الجزائر", career: "لوهافر - ليستر - مان سيتي - الاهلي" },
   "ايمن حسين": { num: 10, nat: "العراق", career: "النفط - الشرطة - القوة الجوية - الرجاء" },
   "علي جاسم": { num: 10, nat: "العراق", career: "الكهرباء - القوة الجوية - كومو" }
 };
 
 function getPlayerInfo(name, club, pos, age) {
   var inf = PLAYER_INFO[name];
-  if (!inf) {
-    return "العمر: " + age + " سنة<br>النادي: " + club + "<br>المركز: " + pos;
-  }
+  if (!inf) { return "العمر: " + age + " سنة<br>النادي: " + club + "<br>المركز: " + pos; }
   return "العمر: " + age + " سنة<br>رقم القميص: " + inf.num + "<br>المنتخب: " + inf.nat + "<br>الجنسية: " + inf.nat + "<br>النادي: " + club + "<br>المركز: " + pos + "<br><br>مسيرته:<br>" + inf.career;
 }
 
 var COUNTRY_BY_PLAYER = {
-  "مبابي": "فرنسي",
-  "صلاح": "مصري",
-  "مرموش": "مصري",
-  "رونالدو": "برتغالي",
-  "ميسي": "ارجنتيني",
-  "حكيمي": "مغربي",
-  "دياز": "مغربي",
-  "محرز": "جزائري",
-  "بونو": "مغربي",
-  "ايمن حسين": "عراقي",
-  "علي جاسم": "عراقي",
-  "زيدان اقبال": "عراقي"
+  "مبابي": "فرنسي", "صلاح": "مصري", "مرموش": "مصري",
+  "رونالدو": "برتغالي", "ميسي": "ارجنتيني", "حكيمي": "مغربي",
+  "دياز": "مغربي", "محرز": "جزائري", "بونو": "مغربي",
+  "ايمن حسين": "عراقي", "علي جاسم": "عراقي", "زيدان اقبال": "عراقي"
 };
 
 var EN = {
-  "مبابي": "Kylian_Mbappé",
-  "صلاح": "Mohamed_Salah",
-  "رونالدو": "Cristiano_Ronaldo",
-  "ميسي": "Lionel_Messi",
-  "حكيمي": "Achraf_Hakimi",
-  "يامال": "Lamine_Yamal",
-  "هالاند": "Erling_Haaland",
-  "بيلينغهام": "Jude_Bellingham",
+  "مبابي": "Kylian_Mbappé", "صلاح": "Mohamed_Salah",
+  "رونالدو": "Cristiano_Ronaldo", "ميسي": "Lionel_Messi",
+  "حكيمي": "Achraf_Hakimi", "يامال": "Lamine_Yamal",
+  "هالاند": "Erling_Haaland", "بيلينغهام": "Jude_Bellingham",
   "فينيسيوس": "Vinícius_Júnior"
 };
 
@@ -327,9 +353,7 @@ function loadImg(name, el) {
   }
   fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(en))
     .then(function(r) { return r.json(); })
-    .then(function(d) {
-      if (d.thumbnail && d.thumbnail.source) { el.src = d.thumbnail.source; }
-    });
+    .then(function(d) { if (d.thumbnail && d.thumbnail.source) { el.src = d.thumbnail.source; } });
 }
 
 var raw = [
@@ -340,6 +364,9 @@ var raw = [
   "يامال|برشلونة|اسباني|مهاجم|18",
   "بيدري|برشلونة|اسباني|وسط|23",
   "ليفاندوفسكي|برشلونة|اسباني|مهاجم|37",
+  "رافينيا|برشلونة|اسباني|مهاجم|29",
+  "كوبارسي|برشلونة|اسباني|مدافع|18",
+  "دي يونغ|برشلونة|اسباني|وسط|28",
   "هالاند|مان سيتي|انكليزي|مهاجم|25",
   "مرموش|مان سيتي|انكليزي|مهاجم|26",
   "صلاح|ليفربول|انكليزي|مهاجم|33",
@@ -355,6 +382,7 @@ var raw = [
   "ايمن حسين|العراق|اسيا|مهاجم|29",
   "علي جاسم|العراق|اسيا|مهاجم|21",
   "زيدان اقبال|العراق|اسيا|وسط|22",
+  "جلال حسن|العراق|اسيا|حارس|34",
   "ميسي|الارجنتين|امريكا|مهاجم|38",
   "نيمار|البرازيل|امريكا|مهاجم|33"
 ];
@@ -364,7 +392,6 @@ for (var i = 0; i < raw.length; i++) {
   var p = raw[i].split("|");
   all.push({ name: p[0], club: p[1], league: p[2], pos: p[3], age: parseInt(p[4]) });
 }
-
 var clubsData = {};
 for (var i = 0; i < all.length; i++) {
   var key = all[i].club + "|" + all[i].league;
@@ -383,7 +410,10 @@ var questions = [
   "يلعب بالدوري الانكليزي؟",
   "عمره فوق 30؟",
   "يلعب بالهلال؟",
-  "جنسيته عربية؟"
+  "يلعب في اسيا؟",
+  "يلعب بالدوري العراقي؟",
+  "جنسيته عربية؟",
+  "جنسيته عراقي؟"
 ];
 
 var sel = null;
@@ -404,29 +434,16 @@ function go(id) {
   document.getElementById(id).classList.add("on");
   window.scrollTo(0, 0);
 }
-
-function playSolo() {
-  renderLeagues();
-  go("s-league");
-}
+function playSolo() { renderLeagues(); go("s-league"); }
 
 function renderLeagues() {
-  var leagues = [
-    ["اسباني", "🇪🇸"],
-    ["انكليزي", "🏴"],
-    ["سعودي", "🇸🇦"],
-    ["فرنسي", "🇫🇷"],
-    ["الماني", "🇩🇪"],
-    ["اسيا", "🌏"],
-    ["امريكا", "🌎"]
-  ];
+  var leagues = [["اسباني","🇪🇸"],["انكليزي","🏴"],["سعودي","🇸🇦"],["فرنسي","🇫🇷"],["الماني","🇩🇪"],["اسيا","🌏"],["امريكا","🌎"]];
   var h = "";
   for (var i = 0; i < leagues.length; i++) {
     h += '<div class="card2" onclick="pickLeague(\'' + leagues[i][0] + '\')">' + leagues[i][1] + '<br>' + leagues[i][0] + '</div>';
   }
   document.getElementById("leagues").innerHTML = h;
 }
-
 function pickLeague(l) {
   document.getElementById("leagueTitle").innerText = "اندية - " + l;
   var h = "";
@@ -438,7 +455,6 @@ function pickLeague(l) {
   document.getElementById("clubs").innerHTML = h;
   go("s-club");
 }
-
 function pickClub(c) {
   selClub = c;
   sel = null;
@@ -449,7 +465,6 @@ function pickClub(c) {
   renderPlayers();
   go("s-player");
 }
-
 function renderPlayers() {
   var s = document.getElementById("search").value;
   var box = document.getElementById("players");
@@ -470,7 +485,6 @@ function renderPlayers() {
     if (el) { loadImg(all[idxs[k]].name, el); }
   }
 }
-
 function pickPlayer(i, el) {
   sel = i;
   var cs = document.querySelectorAll(".pcard");
@@ -489,31 +503,53 @@ function pickPlayer(i, el) {
 function norm(s) {
   return s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ /g, "").trim();
 }
-
+function getFirstName(full) {
+  var parts = full.split(" ");
+  return parts[0];
+}
 function isSamePlayer(typed, real) {
   var a = norm(typed);
   var b = norm(real);
   if (a === b) { return true; }
-  if (a.indexOf(b) !== -1 || b.indexOf(a) !== -1) { return true; }
+  var first = norm(getFirstName(real));
+  if (a === first) { return true; }
+  if (a.indexOf(first) !== -1 && first.length >= 3) { return true; }
+  if (b.indexOf(a) !== -1 && a.length >= 4 && a === first) { return true; }
   return false;
 }
+function isBurned(q) { return burned.indexOf(q) !== -1; }
 
-function isBurned(q) {
-  return burned.indexOf(q) !== -1;
+function getContinent(p) {
+  if (p.club === "العراق") { return "اسيا"; }
+  if (p.league === "اسيا") { return "اسيا"; }
+  if (p.league === "سعودي" || p.league === "تركي") { return "اسيا"; }
+  if (p.league === "افريقيا") { return "افريقيا"; }
+  if (p.league === "امريكا" || p.league === "امريكي") { return "امريكا"; }
+  return "اوربا";
+}
+function isArabPlayer(p) {
+  var c = COUNTRY_BY_PLAYER[p.name] || "";
+  return ["مصري","مغربي","جزائري","عراقي","سعودي","تونسي"].indexOf(c) !== -1;
 }
 
 function aiAnswer(q) {
   if (!aiObj) { return "لا"; }
   var clean = q;
   var myCountry = COUNTRY_BY_PLAYER[aiObj.name] || "";
+  if (clean.indexOf("العراقي") !== -1) {
+    return aiObj.club === "العراق" || myCountry === "عراقي" ? "نعم" : "لا";
+  }
+  if (clean.indexOf("عراقي") !== -1) {
+    return myCountry === "عراقي" ? "نعم" : "لا";
+  }
+  if (clean.indexOf("اسيا") !== -1 || clean.indexOf("آسيا") !== -1) {
+    return getContinent(aiObj) === "اسيا" ? "نعم" : "لا";
+  }
   if (myCountry && clean.indexOf(myCountry) !== -1) { return "نعم"; }
+  if (clean.indexOf("عربي") !== -1) { return isArabPlayer(aiObj) ? "نعم" : "لا"; }
   if (clean.indexOf("برشه") !== -1) { return aiObj.club === "برشلونة" ? "نعم" : "لا"; }
   if (clean.indexOf("مدريد") !== -1) { return aiObj.club === "ريال مدريد" ? "نعم" : "لا"; }
   if (clean.indexOf("باريس") !== -1) { return aiObj.club === "باريس" ? "نعم" : "لا"; }
-  if (clean.indexOf("عربي") !== -1) {
-    var arab = ["مصري", "مغربي", "جزائري", "عراقي", "سعودي"].indexOf(myCountry) !== -1;
-    return arab ? "نعم" : "لا";
-  }
   if (clean.indexOf("ريال") !== -1) { return aiObj.club === "ريال مدريد" ? "نعم" : "لا"; }
   if (clean.indexOf("برشلونة") !== -1) { return aiObj.club === "برشلونة" ? "نعم" : "لا"; }
   if (clean.indexOf("الهلال") !== -1) { return aiObj.club === "الهلال" ? "نعم" : "لا"; }
@@ -526,7 +562,6 @@ function aiAnswer(q) {
   if (clean.indexOf("فوق 30") !== -1) { return aiObj.age > 30 ? "نعم" : "لا"; }
   return "لا";
 }
-
 function answerForPlayer(q, playerObj) {
   var tmp = aiObj;
   aiObj = playerObj;
@@ -534,7 +569,6 @@ function answerForPlayer(q, playerObj) {
   aiObj = tmp;
   return a;
 }
-
 function renderQs() {
   var h = "";
   for (var i = 0; i < questions.length; i++) {
@@ -543,13 +577,11 @@ function renderQs() {
   }
   document.getElementById("qs").innerHTML = h;
 }
-
 function updateClues(q, ans) {
   clues.push(q + " : " + ans);
   document.getElementById("cluesText").innerHTML = clues.join("<br>");
   renderQs();
 }
-
 function startGame() {
   if (sel === null) { alert("اختار لاعب"); return; }
   myPlayer = all[sel].name;
@@ -571,7 +603,6 @@ function startGame() {
   aiObj = all[r];
   oppPlayer = aiObj.name;
 }
-
 function sendQ(t) {
   if (gameOver) { return; }
   if (isBurned(t)) { alert("هذا السؤال محروك"); return; }
@@ -589,14 +620,12 @@ function sendQ(t) {
     setTimeout(aiAskTurn, 1500);
   }, 600);
 }
-
 function sendCustom() {
   var v = document.getElementById("customQ").value;
   if (!v) { return; }
   sendQ(v);
   document.getElementById("customQ").value = "";
 }
-
 function aiAskTurn() {
   if (gameOver) { return; }
   if (aiCandidates.length <= 3 && aiCandidates.length > 0) {
@@ -606,9 +635,12 @@ function aiAskTurn() {
     setTimeout(function() {
       document.getElementById("myQBox").style.display = "none";
       if (g.name === myPlayer) {
+        myGamesCount++;
         endRound("الجهاز", false, myPlayer);
       } else {
+        aiCandidates = aiCandidates.filter(function(x) { return x.name !== g.name; });
         myTurn = true;
+        setTimeout(aiAskTurn, 800);
       }
     }, 1200);
     return;
@@ -624,17 +656,30 @@ function aiAskTurn() {
       var ans = answerForPlayer(q, aiCandidates[j]);
       if (ans === "نعم") { yesCount++; } else { noCount++; }
     }
+    if (yesCount === 0 && noCount === 0) { continue; }
     var score = Math.abs(yesCount - noCount);
     if (score < bestScore) { bestScore = score; bestQ = q; }
   }
-  if (!bestQ) { myTurn = true; return; }
+  if (!bestQ) {
+    var left = questions.filter(function(x) { return !isBurned(x); });
+    if (left.length > 0) { bestQ = left[0]; }
+    else {
+      if (aiCandidates.length > 0) {
+        var gg = aiCandidates[0];
+        if (gg.name === myPlayer) { endRound("الجهاز", false, myPlayer); }
+        else { myTurn = true; }
+        return;
+      }
+      myTurn = true;
+      return;
+    }
+  }
   aiAskedQ = bestQ;
   burned.push(bestQ);
   renderQs();
   document.getElementById("topQText").innerText = bestQ;
   document.getElementById("topQBox").style.display = "block";
 }
-
 function answerTop(ans) {
   document.getElementById("topQBox").style.display = "none";
   var newC = [];
@@ -645,11 +690,16 @@ function answerTop(ans) {
   }
   aiCandidates = newC;
   myTurn = true;
+  if (aiCandidates.length === 0) { myTurn = true; }
 }
-
 function doGuess(g) {
   if (!myTurn) { alert("مو دورك"); return; }
   if (isSamePlayer(g, oppPlayer)) {
+    myWins++;
+    myGamesCount++;
+    document.getElementById("myWins").innerText = myWins;
+    document.getElementById("myGames").innerText = myGamesCount;
+    document.getElementById("myRank").innerText = getRank(myWins);
     endRound(myName, true, oppPlayer);
   } else {
     alert("غلط! مو " + g);
@@ -657,13 +707,11 @@ function doGuess(g) {
     setTimeout(aiAskTurn, 1000);
   }
 }
-
 function guessPlayer() {
   var g = document.getElementById("guess").value.trim();
   if (!g) { return; }
   doGuess(g);
 }
-
 function endRound(winnerName, isMe, player) {
   gameOver = true;
   document.getElementById("gameArea").style.display = "none";
